@@ -1,0 +1,6 @@
+{
+  "name": "แผนที่ 3 มิติ โรงเรียนบ้านเกาะค่าง",
+  "description": "เว็บแอปพลิเคชันแผนที่โรงเรียนบ้านเกาะค่าง 3 มิติแบบโต้ตอบได้ สไตล์ Low-Poly พร้อมระบบนำชมอาคารและปรับเวลา กลางวัน-กลางคืน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
