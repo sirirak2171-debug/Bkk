@@ -59,6 +59,7 @@ export const SchoolMapHUD: React.FC<SchoolMapHUDProps> = ({
   registerLabelRef,
 }) => {
   const [menuOpen, setMenuOpen] = useState(true);
+  const [timeOpen, setTimeOpen] = useState(true);
   const phase = getTimePhase(timeHour);
   const isNight = phase.isNight;
 
@@ -291,81 +292,117 @@ export const SchoolMapHUD: React.FC<SchoolMapHUDProps> = ({
 
       {/* 4. Right Day/Night Time Control Panel */}
       <aside className="pointer-events-none absolute right-4 top-22 flex flex-col items-end gap-2">
-        <div
-          className={`pointer-events-auto w-52 rounded-xl border p-3.5 transition-colors duration-200 sm:w-56 ${panelSurface}`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {phase.kind === 'night' ? (
-                <Moon className="h-4 w-4 text-amber-300" />
-              ) : phase.kind === 'sunset' ? (
-                <Sunset className="h-4 w-4 text-orange-500" />
-              ) : (
-                <Sun className="h-4 w-4 text-amber-500" />
-              )}
-              <span className="font-display text-sm font-semibold">
-                {phase.label}
-              </span>
-            </div>
-            <span className="font-mono text-xs font-semibold tabular-nums">
-              {formatThaiClock(timeHour)}
-            </span>
-          </div>
-
-          <div className="mt-3">
-            <div
-              className="relative flex h-6 items-center rounded-full px-1"
-              style={{
-                background:
-                  'linear-gradient(90deg, #1e293b 0%, #fb923c 16%, #38bdf8 45%, #fb923c 72%, #0f172a 100%)',
-              }}
-            >
-              <input
-                type="range"
-                aria-label="ปรับเวลา กลางวัน และ กลางคืน"
-                min={5}
-                max={23}
-                step={0.1}
-                value={timeHour}
-                onChange={(e) => onChangeTime(parseFloat(e.target.value))}
-                className="time-slider w-full"
-              />
-            </div>
-            <div className={`mt-1 flex justify-between text-[11px] ${mutedText}`}>
-              <span>05:00</span>
-              <span>12:00</span>
-              <span>23:00</span>
-            </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-4 gap-1">
-            {TIME_PRESETS.map((preset) => {
-              const isCurrent = Math.abs(timeHour - preset.hour) < 0.8;
-              return (
+        {timeOpen ? (
+          <div
+            className={`pointer-events-auto w-56 rounded-xl border p-3.5 transition-colors duration-200 sm:w-60 ${panelSurface}`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {phase.kind === 'night' ? (
+                  <Moon className="h-4 w-4 shrink-0 text-amber-300" />
+                ) : phase.kind === 'sunset' ? (
+                  <Sunset className="h-4 w-4 shrink-0 text-orange-500" />
+                ) : (
+                  <Sun className="h-4 w-4 shrink-0 text-amber-500" />
+                )}
+                <span className="font-display text-sm font-semibold whitespace-nowrap">
+                  {phase.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
+                  {formatThaiClock(timeHour)}
+                </span>
                 <button
-                  key={preset.id}
                   type="button"
-                  onClick={() => onChangeTime(preset.hour)}
-                  className={`rounded-lg py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
-                    isCurrent
-                      ? 'bg-amber-500 text-white shadow-sm'
-                      : isNight
-                        ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  onClick={() => setTimeOpen(false)}
+                  aria-label="พับแถบปรับเวลา"
+                  className={`rounded-lg p-1 transition-colors ${
+                    isNight ? 'hover:bg-slate-800' : 'hover:bg-slate-100'
                   }`}
                 >
-                  {preset.label}
+                  <ChevronRight className="h-4 w-4" />
                 </button>
-              );
-            })}
-          </div>
+              </div>
+            </div>
 
-          <p className={`mt-2.5 text-[11px] leading-snug ${mutedText}`}>
-            {isNight
-              ? 'เปิดไฟอาคารและไฟถนนอัตโนมัติ'
-              : 'เลื่อนแถบไปทางขวาเพื่อเปิดโหมดกลางคืน'}
-          </p>
-        </div>
+            <div className="mt-3">
+              <div
+                className="relative flex h-6 items-center rounded-full px-1"
+                style={{
+                  background:
+                    'linear-gradient(90deg, #1e293b 0%, #fb923c 16%, #38bdf8 45%, #fb923c 72%, #0f172a 100%)',
+                }}
+              >
+                <input
+                  type="range"
+                  aria-label="ปรับเวลา กลางวัน และ กลางคืน"
+                  min={5}
+                  max={23}
+                  step={0.1}
+                  value={timeHour}
+                  onChange={(e) => onChangeTime(parseFloat(e.target.value))}
+                  className="time-slider w-full"
+                />
+              </div>
+              <div className={`mt-1 flex justify-between text-[11px] ${mutedText}`}>
+                <span>05:00</span>
+                <span>12:00</span>
+                <span>23:00</span>
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-4 gap-1">
+              {TIME_PRESETS.map((preset) => {
+                const isCurrent = Math.abs(timeHour - preset.hour) < 0.8;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => onChangeTime(preset.hour)}
+                    className={`rounded-lg py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                      isCurrent
+                        ? 'bg-amber-500 text-white shadow-sm'
+                        : isNight
+                          ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className={`mt-2.5 text-[11px] leading-snug ${mutedText}`}>
+              {isNight
+                ? 'เปิดไฟอาคารและไฟถนนอัตโนมัติ'
+                : 'เลื่อนแถบไปทางขวาเพื่อเปิดโหมดกลางคืน'}
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setTimeOpen(true)}
+            aria-label="เปิดแถบปรับเวลา"
+            className={`pointer-events-auto flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${panelSurface} ${
+              isNight ? 'hover:bg-slate-800' : 'hover:bg-slate-50'
+            }`}
+          >
+            <ChevronLeft className="h-4 w-4" />
+            {phase.kind === 'night' ? (
+              <Moon className="h-4 w-4 text-amber-300" />
+            ) : phase.kind === 'sunset' ? (
+              <Sunset className="h-4 w-4 text-orange-500" />
+            ) : (
+              <Sun className="h-4 w-4 text-amber-500" />
+            )}
+            <span>{phase.label}</span>
+            <span className="font-mono text-[11px] tabular-nums opacity-80">
+              {formatThaiClock(timeHour)}
+            </span>
+          </button>
+        )}
       </aside>
 
       {/* 5. Bottom Selected Landmark Detail Card */}
